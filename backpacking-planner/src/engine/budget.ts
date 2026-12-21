@@ -15,7 +15,9 @@ export function daily(c:City,t:Tier,p?:Pick<Prefs,'food'|'travelers'|'stay'>):Re
 export const dailyTotal=(c:City,t:Tier,p?:Prefs)=>sum(Object.values(daily(c,t,p)));
 export const eur2=(eur:number,p:Pick<Prefs,'currency'>,fx:number)=>p.currency==='USD'?eur*fx:eur;
 /** Comfort level that the daily target buys in this city. */
-export function tierFor(c:City,p:Prefs,fx=1.07):Tier{ if(p.tier!=='auto') return p.tier; const d=p.daily/fx, b=dailyTotal(c,'budget',p), a=dailyTotal(c,'average',p), k=dailyTotal(c,'comfort',p); return d<(b+a)/2?'budget':d<(a+k)/2?'average':'comfort' }
+/** Spending level for a city. Uses a fixed planning rate, so daily exchange-rate moves never flip a city to another level. */
+const PLAN_FX=1.07;
+export function tierFor(c:City,p:Prefs,_fx?:number):Tier{ if(p.tier!=='auto') return p.tier; const d=p.daily/PLAN_FX, b=dailyTotal(c,'budget',p), a=dailyTotal(c,'average',p), k=dailyTotal(c,'comfort',p); return d<(b+a)/2?'budget':d<(a+k)/2?'average':'comfort' }
 /** Rough price band for one hostel, from the city range: central houses sit higher, far ones lower. */
 export function hostelPrice(h:{km:number;youth:boolean},c:City,p:Prefs){ const [lo,hi,pr]=c.cost; const pos=Math.max(0,Math.min(1,.75-h.km*.11+(h.youth?.05:0))); const mid=p.stay==='private'?pr*(p.travelers>1?.5:1)*(.85+pos*.25):lo+(hi-lo)*pos; return { lo:Math.round(mid*.85), hi:Math.round(mid*1.25), mid } }
 export interface StopBudget { stop:Stop; tier:Tier; day:Record<Cost,number>; total:Record<Cost,number>; sum:number; perDay:number }
