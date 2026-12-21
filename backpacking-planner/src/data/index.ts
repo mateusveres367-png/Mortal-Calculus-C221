@@ -12,8 +12,10 @@ const build=(c:RawCity):City=>{ const p=P[c.id]; const [lat,lng]=G[c.id];
     hikes:c.hikes.map((h,i)=>({ ref:`h:${c.id}:${i}`, city:c.id, name:h[0], km:h[1], hours:h[2], gain:h[3], level:h[4], cats:h[5], head:h[6], lat:h[7], lng:h[8], transit:h[9], fare:h[10], access:h[11], from:h[12], to:h[13], note:h[14], site:h[15] })),
     trips:c.trips.map((t,i)=>({ ref:`t:${c.id}:${i}`, city:c.id, name:t[0], minutes:t[1], eur:t[2], why:t[3] })),
     food:c.food.map(f=>({name:f[0],eur:f[1],note:f[2]})),
-    hostels:p.hostels.map((h:any,i:number):Hostel=>({ id:`${c.id}#${i}`, city:c.id, name:h.n, youth:!!h.y, url:h.u, address:h.a, lat:h.lat, lng:h.lng, km:h.km, net:h.y?net(h.u,h.n,c.cc):undefined })),
+    hostels:p.hostels.map((h:any,i:number):Hostel=>({ id:`${c.id}#${i}`, city:c.id, name:h.n.replace(/ jugend/g,' Jugend'), youth:!!h.y, url:h.u, address:tidy(h.a||''), lat:h.lat, lng:h.lng, km:h.km, net:h.y?net(h.u,h.n,c.cc):undefined })),
     places:p.food, more:p.more } };
+/** Some map records are written in capitals; leave normal ones alone. */
+const tidy=(a:string)=>/\p{Ll}/u.test(a)?a:a.toLowerCase().replace(/(^|[\s\-/.'’])\p{L}/gu,x=>x.toUpperCase());
 export const CITIES:City[]=[...north,...west,...south].map(build);
 export const CITY:Record<string,City>=Object.fromEntries(CITIES.map(c=>[c.id,c]));
 export const CLIMATE=climate as unknown as Record<string,{tmax:number[];tmin:number[];rain?:number[];wet?:number[];stT:[string,number,number];stP?:[string,number,number]}>;
