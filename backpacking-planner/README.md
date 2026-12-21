@@ -46,6 +46,7 @@ Not included: live hostel availability, reviews and ticket prices. Those need pa
 npm run dev     # with npm start running in another window
 npm test
 npm run build   # rewrites waypost.html
+npm run test:browser   # needs Playwright installed
 ```
 
 `src/engine` holds the route planner, budget, scheduler and assistant tools with no interface code. `src/data` holds the cities, transport and places. `src/ui` holds the screens. `server` holds the local server and database. `scripts` holds the tools that built the data.

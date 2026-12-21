@@ -6,7 +6,8 @@
     "start": "tsx server/index.ts",
     "dev": "vite",
     "build": "tsc -p . && vite build",
-    "test": "tsx tests/engine.test.ts && tsx tests/server.test.ts"
+    "test": "tsx tests/engine.test.ts && tsx tests/server.test.ts",
+    "test:browser": "node tests/browser.cjs && node tests/assistant.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",
