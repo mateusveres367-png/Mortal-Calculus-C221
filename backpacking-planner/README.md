@@ -2,6 +2,8 @@
 
 Plans a trip from LAX to Hamburg and onward: route, nights, map, youth hostels, hikes, daily plans, food, transport, budget, packing and documents. Change the trip length and the whole route is worked out again. The assistant can change the plan, and shows a preview you accept or reject.
 
+It covers 101 cities in 33 countries. Hamburg counts as free in the budget; the “Free here” switch on any stop turns that on or off. In Italy the travelers can visit their friend Ricardo, whose PARTY DUNGEON and PRIVATE AIR STRIP are an inside joke (`src/ui/Ricardo.tsx`) that puts a real, locked visit in the plan.
+
 ## Open it without installing anything
 
 Download `waypost.html` and double-click it. Everything works except the full Claude assistant: in this mode it understands direct commands such as "Replace Prague with Vienna" or "Extend the trip by 10 days". Your trip is saved in the browser.

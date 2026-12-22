@@ -12,6 +12,11 @@ export function daily(c:City,t:Tier,p?:Pick<Prefs,'food'|'travelers'|'stay'>):Re
     average:{ stay:priv?pr*share:dorm(.6), breakfast:cook?g*.2:b*.8, lunch:cook?g*.32:(st+l)/2, dinner:out?d:cook?g*.42:(d+g*.42)/2, snacks:cf, transit:tr*.8, activities:14, nightlife:ev*.5, misc:4.5 },
     comfort:{ stay:pr*1.1*share, breakfast:b, lunch:l, dinner:d*1.15, snacks:cf*1.6, transit:tr, activities:26, nightlife:ev*.9, misc:8 } };
   return m[t] }
+/** Cities where the travelers pay nothing unless they switch it off for that stop. */
+export const FREE_CITIES=new Set(['hamburg']);
+export const isFree=(s:Pick<Stop,'city'|'free'>)=>s.free??FREE_CITIES.has(s.city);
+/** Estimated daily cost in one stop, counting free stops as zero. */
+export const stopDaily=(s:Pick<Stop,'city'|'free'>,p:Prefs)=>isFree(s)?0:dailyTotal(CITY[s.city],tierFor(CITY[s.city],p),p);
 export const dailyTotal=(c:City,t:Tier,p?:Prefs)=>sum(Object.values(daily(c,t,p)));
 export const eur2=(eur:number,p:Pick<Prefs,'currency'>,fx:number)=>p.currency==='USD'?eur*fx:eur;
 /** Comfort level that the daily target buys in this city. */
@@ -24,7 +29,7 @@ export interface StopBudget { stop:Stop; tier:Tier; day:Record<Cost,number>; tot
 export interface Budget { stops:StopBudget[]; stay:number; food:number; transit:number; activities:number; evenings:number; misc:number; between:number; flights:number; reserve:number; total:number; budget:number; left:number; perDay:number; ground:number; legs:(Leg|null)[] }
 /** Whole-party totals in EUR. */
 export function budgetOf(t:Trip,fx=1.07):Budget{ const p=t.prefs,n=p.travelers; const legs=legsOf(t); const acts:Record<string,number>={}; for(const i of t.items) acts[i.stop]=(acts[i.stop]||0)+i.eur;
-  const stops=t.stops.map(s=>{ const c=CITY[s.city],tier=tierFor(c,p,fx),day={...daily(c,tier,p)}; const h=s.hostel&&c.hostels.find(x=>x.id===s.hostel); if(h&&tier!=='comfort') day.stay=(day.stay+hostelPrice(h,c,p).mid)/2; day.activities=(acts[s.id]||0)/Math.max(1,s.nights); Object.assign(day,s.over||{});
+  const stops=t.stops.map(s=>{ const c=CITY[s.city],tier=tierFor(c,p,fx),day={...daily(c,tier,p)}; const h=s.hostel&&c.hostels.find(x=>x.id===s.hostel); if(h&&tier!=='comfort') day.stay=(day.stay+hostelPrice(h,c,p).mid)/2; day.activities=(acts[s.id]||0)/Math.max(1,s.nights); if(isFree(s)) for(const k in day) day[k as Cost]=0; Object.assign(day,s.over||{});
     const total=Object.fromEntries(Object.entries(day).map(([k,v])=>[k,v*s.nights*n])) as Record<Cost,number>; const sm=sum(Object.values(total)); return { stop:s,tier,day,total,sum:sm,perDay:sum(Object.values(day)) } });
   const S=(k:Cost)=>sum(stops.map(s=>s.total[k])); const between=sum(legs.map(l=>l?l.mid:0))*n; const d=dates(t); const last=t.stops[t.stops.length-1];
   const flights=p.flights&&last?(longhaul(t.stops[0].city,month(p.startDate)).mid+longhaul(last.city,month(d.home)).mid)*n:0;

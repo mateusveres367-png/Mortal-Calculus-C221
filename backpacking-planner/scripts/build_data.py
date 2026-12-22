@@ -10,7 +10,7 @@ BAD=re.compile(r'a&o|^ao |a o host|a o hotel|generator|st christopher|saint chri
 HN=re.compile(r'hostel|ostello|albergue|alberg |backpack|guest ?house|vandr|jugend|jeunesse|youth|pousada|schronisk|gite|lodge|villa')
 def load(k): return json.load(open(f'{S}/places/{k}.json'))
 PICK=json.load(open(H+'/hostel_picks.json')); out={}; rep=[]
-NAME={'Swiss Youth Hostel':'Lucerne Youth Hostel','Pousadas de Juventude':'Pousada de Juventude do Porto','Szkolne Schronisko Młodzieżowe':'Szkolne Schronisko Młodzieżowe (school youth hostel)','Szkolne Schronisko Mlodziezowe':'Szkolne Schronisko Młodzieżowe (school youth hostel)','Backpackers':'Backpackers Lucerne','Haraldsheim kitchen':'Oslo Haraldsheim Youth Hostel','Djh Jugendherberge München City':'DJH Jugendherberge München City','Hi Hostel Vienna Myrthengasse':'HI Hostel Vienna Myrthengasse','Auberge De Jeunesse Fourcy':'MIJE Fourcy youth hostel','Jugendgästehaus Nordufer Ug':'Jugendgästehaus Nordufer'}
+NAME={'YMCA':'YMCA Bath','Loft':'Loft HI Hostel','Safestay Hostels':'Safestay York','The Hostel':'The Hostel Zadar','Szkolne Schronisko Młodzieżowe  Agrykola':'Szkolne Schronisko Młodzieżowe Agrykola (school youth hostel)','Szkolne Schronisko Młodzieżowe przy LZN':'Szkolne Schronisko Młodzieżowe przy LZN (school youth hostel)','Luxembourg City Hostel - Auberge de Jeunesse':'Luxembourg City Youth Hostel','Hostel Cent':'Centrum Hostel Kotor','Rucksack Hotel':'Rucksackhotel Lübeck','Swiss Youth Hostel':'Lucerne Youth Hostel','Pousadas de Juventude':'Pousada de Juventude do Porto','Szkolne Schronisko Młodzieżowe':'Szkolne Schronisko Młodzieżowe (school youth hostel)','Szkolne Schronisko Mlodziezowe':'Szkolne Schronisko Młodzieżowe (school youth hostel)','Backpackers':'Backpackers Lucerne','Haraldsheim kitchen':'Oslo Haraldsheim Youth Hostel','Djh Jugendherberge München City':'DJH Jugendherberge München City','Hi Hostel Vienna Myrthengasse':'HI Hostel Vienna Myrthengasse','Auberge De Jeunesse Fourcy':'MIJE Fourcy youth hostel','Jugendgästehaus Nordufer Ug':'Jugendgästehaus Nordufer'}
 def host(u):
     m=re.match(r'https?://([^/]+)',u or ''); return (m.group(1).lower().replace('www.','') if m else '')
 def clean(u):
@@ -42,7 +42,7 @@ for k,(la,lo) in C.items():
             o.append({'n':r[0],'t':r[1],'u':clean(r[4]),'a':r[5],'lat':r[6],'lng':r[7]})
             if len(o)>=n: break
         return o
-    nat={'DE':'german','NL':'dutch','BE':'belgian','FR':'french','GB':'british','DK':'danish','SE':'scandinavian','NO':'norwegian','PL':'polish','CZ':'czech','AT':'austrian','HU':'hungarian','SI':'slovenian','HR':'croatian','CH':'swiss','IT':'italian','ES':'spanish','PT':'portuguese','EE':'eastern_european','LV':'eastern_european','LT':'eastern_european','FI':'scandinavian'}[cur[k]['cc']]
+    nat={'DE':'german','NL':'dutch','BE':'belgian','FR':'french','GB':'british','DK':'danish','SE':'scandinavian','NO':'norwegian','PL':'polish','CZ':'czech','AT':'austrian','HU':'hungarian','SI':'slovenian','HR':'croatian','CH':'swiss','IT':'italian','ES':'spanish','PT':'portuguese','EE':'eastern_european','LV':'eastern_european','LT':'eastern_european','FI':'scandinavian','LU':'french','IE':'irish','IS':'scandinavian','SK':'eastern_european','RO':'romanian','BG':'bulgarian','RS':'serbo_croatian','BA':'bosnian','ME':'serbo_croatian','AL':'albanian','GR':'greek'}[cur[k]['cc']]
     food={'bakery':pick(['bakery'],4),'market':pick(['farmers_market','market','food_court','public_market'],3,4,.75),'super':pick(['supermarket','grocery_store'],3,2,.9),'local':pick([nat+'_restaurant'],5,2.5,.95,True)}
     # snap curated sights
     fix={}; STOP=set('the and of de la le di del von am der die das old town new city street museum park castle church market walk lane lanes tower square hill beach river lake view viewpoint gardens garden palace cathedral house'.split())
@@ -55,7 +55,7 @@ for k,(la,lo) in C.items():
             d=km(t[4],t[5],r[6],r[7])
             if d>.7: continue
             q=set(nz(r[0]).split()); s=sum(a in q for a in w)/len(w); s2=len(set(w)&q)/max(1,len(q))
-            if s<.6 or s2<.5 or re.search('luggage|storage|apartment|renault|sharing|monomarks|lounge|guesthouse|catering|accro|caroussel|station|mercado',nz(r[0])) or r[1] and re.search('restaurant|hotel|parking|bus|cafe|store|shop|apart|bar$|lodging|bank|pharm|school|estate|service|hostel|rental|office|career|theat|sport|gallery|physio|clinic|health|education|organ|adventure|tour|transport|food|wall|travel',r[1]): continue
+            if s<.6 or s2<.5 or re.search('luggage|shooting|podoactiva|teqeja|golf|metro retiro|sante sport|arena inn|storage|apartment|renault|sharing|monomarks|lounge|guesthouse|catering|accro|caroussel|station|mercado',nz(r[0])) or r[1] and re.search('restaurant|hotel|parking|bus|cafe|store|shop|apart|bar$|lodging|bank|pharm|school|estate|service|hostel|rental|office|career|theat|sport|gallery|physio|clinic|health|education|organ|adventure|tour|transport|food|wall|travel',r[1]): continue
             sc=s+s2-d*.15
             if not best or sc>best[0]: best=(sc,d,r)
         if best and best[1]>.12 and best[0]>.9: fix[i]=[best[2][6],best[2][7]]; rep.append((round(best[1],2),k,t[0],best[2][0]))

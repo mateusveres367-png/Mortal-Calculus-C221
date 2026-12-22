@@ -12,13 +12,15 @@ for(const [a,b,mode,h,lo,hi,ch,op,note] of EDGES) for(const [x,y] of [[a,b],[b,a
 const near:Record<string,Leg[]>={}; for(const k in direct) for(const l of direct[k]) if(l.mode!=='flight') (near[l.from]??=[]).push(l);
 
 const cache:Record<string,Leg[]>={};
+/** Cheapest-in-time surface route from one city to all others (Dijkstra), worked out once per starting city. */
+const trees:Record<string,Record<string,Leg>>={};
+function tree(a:string){ if(trees[a]) return trees[a]; const dist:Record<string,number>={[a]:0},prev:Record<string,Leg>={},open=new Set([a]);
+  while(open.size){ let u='',m=1e9; for(const x of open) if(dist[x]<m){ m=dist[x]; u=x } open.delete(u); for(const l of near[u]||[]){ const v=dist[u]+l.hours+.75+l.mid*.02; if(v<(dist[l.to]??1e9)){ dist[l.to]=v; prev[l.to]=l; open.add(l.to) } } } return trees[a]=prev }
 /** All sensible ways between two cities: known direct services, a surface route stitched from known services, and an estimated flight. */
 export function options(a:string,b:string):Leg[] {
   const k=legKey(a,b); if(cache[k]) return cache[k];
   const out=[...(direct[k]||[])]; const A=CITY[a],B=CITY[b],d=km(A,B);
-  if(!out.some(l=>l.mode==='train'||l.mode==='bus')){ // Dijkstra over surface services
-    const dist:Record<string,number>={[a]:0},prev:Record<string,Leg>={},done=new Set<string>();
-    for(;;){ let u='',m=1e9; for(const x in dist) if(!done.has(x)&&dist[x]<m){ m=dist[x]; u=x } if(!u||u===b) break; done.add(u); for(const l of near[u]||[]){ const v=dist[u]+l.hours+.75+l.mid*.02; if(v<(dist[l.to]??1e9)){ dist[l.to]=v; prev[l.to]=l } } }
+  if(!out.some(l=>l.mode==='train'||l.mode==='bus')){ const prev=tree(a);
     if(prev[b]){ const path:Leg[]=[]; for(let c=b;c!==a;c=prev[c].from) path.unshift(prev[c]); const h=path.reduce((s,l)=>s+l.hours,0)+(path.length-1)*.6;
       const main=path.slice().sort((x,y)=>y.hours-x.hours)[0].mode, lo=path.reduce((s,l)=>s+l.lo,0), hi=path.reduce((s,l)=>s+l.hi,0);
       out.push({ from:a,to:b,mode:main,hours:h,door:h+.7,lo,hi,mid:path.reduce((s,l)=>s+l.mid,0),changes:path.reduce((s,l)=>s+l.changes,0)+path.length-1,op:[...new Set(path.map(l=>l.op.split(' / ')[0]))].join(', '),via:path.slice(1).map(l=>l.from),est:true,scenic:path.some(l=>l.scenic),note:'Stitched from separate services; check connections' }) } }
@@ -35,8 +37,8 @@ export function pick(a:string,b:string,p:Prefs,forced?:Mode):Leg|null {
   return o.slice().sort((x,y)=>g(x)-g(y))[0];
 }
 /** One-way transatlantic economy fare range in EUR (planning estimate), by month and airport size. */
-const HUB=new Set(['LHR','CDG','AMS','MUC','BCN','FCO','MAD','LIS','CPH','BER','ARN','OSL','VIE','PRG','HAM','EDI','BUD','VCE','HEL']);
-const BIG=new Set(['LHR','CDG','AMS','BCN','FCO','MAD','LIS','CPH']);
+const HUB=new Set(['LHR','CDG','AMS','MUC','BCN','FCO','MAD','LIS','CPH','BER','ARN','OSL','VIE','PRG','HAM','EDI','BUD','VCE','HEL','DUB','BRU','MXP','ATH','WAW','ZRH','KEF','NAP','LYS']);
+const BIG=new Set(['LHR','CDG','AMS','BCN','FCO','MAD','LIS','CPH','DUB','ZRH','KEF']);
 export function longhaul(city:string,m:number){ const c=CITY[city]; const alt=c.air&&HUB.has(c.air)?c:CITIES.filter(q=>q.air&&HUB.has(q.air)).sort((x,y)=>km(c,x)-km(c,y))[0]; const s=[.85,.85,.95,1,1.05,1.3,1.35,1.25,1.05,.95,.85,1.15][m-1]; const base=BIG.has(alt.air!)?260:320; const x=alt===c?0:clamp(km(c,alt)*.12,10,60); return { air:alt.air!, city:alt.id, lo:Math.round(base*s+x), hi:Math.round(base*2.1*s+x), mid:Math.round(base*1.4*s+x), hours:BIG.has(alt.air!)?11.5:15, transfer:alt===c?0:km(c,alt) } }
 export const HOP={ HUB };
 export const links=(l:{from:string;to:string},date?:string)=>{ const a=CITY[l.from].name,b=CITY[l.to].name,e=encodeURIComponent; return { rome2rio:`https://www.rome2rio.com/map/${e(a)}/${e(b)}`, gflights:`https://www.google.com/travel/flights?q=${e(`Flights from ${a} to ${b}${date?` on ${date}`:''} one way`)}`, gmaps:`https://www.google.com/maps/dir/?api=1&origin=${e(a+', '+CITY[l.from].country)}&destination=${e(b+', '+CITY[l.to].country)}&travelmode=transit` } };

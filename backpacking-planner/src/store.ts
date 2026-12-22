@@ -1,6 +1,6 @@
 import { okTrip } from './types'; import { create } from 'zustand'; import type { Prefs, Trip } from './types';
 import { DEFAULTS } from './engine/trip'; import { finish, regenerate } from './engine/optimize'; import { diffTrips, type Diff } from './engine/diff'; import { FX } from './data';
-export type View='overview'|'map'|'itinerary'|'cities'|'activities'|'hiking'|'hostels'|'budget'|'transport'|'packing'|'assistant'|'food'|'weather'|'safety'|'export';
+export type View='overview'|'map'|'itinerary'|'cities'|'activities'|'hiking'|'hostels'|'budget'|'transport'|'packing'|'assistant'|'food'|'weather'|'safety'|'export'|'ricardo';
 export interface Msg { id:string; role:'user'|'assistant'; text:string; proposal?:'pending'|'accepted'|'rejected'|'undone'; diff?:Diff; via?:string; pending?:boolean }
 export interface Extras { packed:Record<string,boolean>; custom:{id:string;cat:string;name:string}[]; hiddenPack:string[]; docs:Record<string,boolean>; passport:string; contacts:{name:string;phone:string}[]; hostel:Record<string,{price?:number;rating?:number;amen?:string[]}>; compare:string[] }
 interface S { trip:Trip|null; past:{trip:Trip;label:string}[]; view:View; city:string|null; panel:boolean; setup:boolean; msgs:Msg[]; proposal:{trip:Trip;msg:string}|null; toast:{text:string;undo?:boolean;id:number}|null; extras:Extras; fx:number; fxLive:boolean; theme:'auto'|'light'|'dark'; focus:{lat:number;lng:number;zoom:number;label?:string;t:number}|null;
@@ -12,7 +12,7 @@ export { okTrip };
 const REBUILD:(keyof Prefs)[]=['days','startDate','travelers','budget','startCity','endCity','countries','avoidCountries','must','avoid','interests','fewer','pace','modes','style','maxLeg']; 
 const s0=load(); const hot=(typeof window!=='undefined'&&(window as any).claude?.hot?.data) as Saved|undefined; const init=okTrip(s0?.trip)?s0!:okTrip(hot?.trip)?hot!:null;
 const hash=typeof location!=='undefined'?location.hash.slice(1):''; 
-export const VIEWS:View[]=['overview','map','itinerary','cities','activities','hiking','hostels','budget','transport','packing','assistant','food','weather','safety','export'];
+export const VIEWS:View[]=['overview','map','itinerary','cities','activities','hiking','hostels','budget','transport','packing','assistant','food','weather','safety','export','ricardo'];
 export const useStore=create<S>((set,get)=>({ trip:init?{...init.trip!,prefs:{...DEFAULTS,...init.trip!.prefs}}:null, past:init?.past||[], view:VIEWS.includes(hash as View)?hash as View:'overview', city:null, panel:typeof innerWidth!=='undefined'&&innerWidth>=1240, setup:!init, msgs:(init?.msgs||[]).map(m=>({...m,pending:false,proposal:m.proposal==='pending'?'rejected':m.proposal})), proposal:null, toast:null, extras:{...EX0,...(init?.extras||{})}, fx:FX.usd, fxLive:false, theme:init?.theme||'auto', focus:null,
   go:(view,city)=>{ set({view,city:city===undefined?null:city,setup:false}); try{ history.replaceState(null,'','#'+view) }catch{} document.getElementById('main')?.scrollTo(0,0) },
   apply:(trip,label,quiet)=>set(s=>({ trip, past:s.trip?[...s.past.slice(-24),{trip:s.trip,label}]:s.past, proposal:null, msgs:s.proposal?s.msgs.map(m=>m.proposal==='pending'?{...m,proposal:'rejected'}:m):s.msgs, toast:quiet?s.toast:{text:label,undo:!!s.trip,id:Date.now()} })),

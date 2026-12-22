@@ -22,7 +22,7 @@ export interface Prefs {
   modes:Record<Mode,boolean>; food:'cook'|'mixed'|'eatout'; diet:'none'|'vegetarian'|'vegan';
   style:RouteStyle; minors:boolean; reserve:number; flights:boolean; maxLeg:number; currency:'USD'|'EUR';
 }
-export interface Stop { id:string; city:string; nights:number; lock?:boolean; fixNights?:boolean; fixArrive?:string; hostel?:string; over?:Partial<Record<Cost,number>>; notes?:string }
+export interface Stop { id:string; city:string; nights:number; lock?:boolean; fixNights?:boolean; fixArrive?:string; hostel?:string; over?:Partial<Record<Cost,number>>; /** Costs nothing here. Unset means the city default: Hamburg is free. */ free?:boolean; notes?:string }
 export interface Item { id:string; stop:string; day:number; slot:Slot; span?:1|2; kind:'sight'|'hike'|'trip'|'rest'|'custom'; ref?:string; title:string; eur:number; hours:number; pinned?:boolean }
 export interface Trip { v:1; prefs:Prefs; stops:Stop[]; items:Item[]; legModes:Record<string,Mode>; status:Record<string,boolean>; removed:string[] }
 export interface Leg { from:string; to:string; mode:Mode; hours:number; door:number; lo:number; hi:number; mid:number; changes:number; op:string; note?:string; via?:string[]; est:boolean; scenic:boolean }

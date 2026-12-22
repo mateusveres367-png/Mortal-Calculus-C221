@@ -1,9 +1,9 @@
 import type { City, Hostel, RawCity } from '../types';
-import { north } from './cities/north'; import { west } from './cities/west'; import { south } from './cities/south';
+import { north } from './cities/north'; import { west } from './cities/west'; import { south } from './cities/south'; import { moreNorth } from './cities/more-north'; import { moreSouth } from './cities/more-south';
 import { COUNTRIES } from './countries';
 import coords from '../../scripts/cities.json'; import places from './generated/places.json'; import climate from './generated/climate.json';
 
-const NETS:[RegExp,string][]=[[/jugendherberge\.(de|kehl)|jugendherberge-kehl/,'DJH'],[/stayokay/,'Stayokay'],[/jeugdherberg|hiflanders/,'HI Flanders'],[/hifrance|fuaj|auberge/,'HI France'],[/yha\.org/,'YHA'],[/hostellingscotland/,'Hostelling Scotland'],[/danhostel|cphhostel|copenhagenhostel/,'Danhostel'],[/svenskaturist/,'STF'],[/hihostels\.no|montana/,'HI Norway'],[/oejhv|jungehotels|jugendherberge|jugendgaestehaus/,'Austrian youth hostels'],[/youthhostel\.ch/,'Swiss Youth Hostels'],[/pousadasjuv/,'Pousadas de Juventude'],[/ssm|ptsm/,'PTSM'],[/jufa/,'JUFA']];
+const NETS:[RegExp,string][]=[[/jugendherberge\.(de|kehl)|jugendherberge-kehl/,'DJH'],[/stayokay/,'Stayokay'],[/jeugdherberg|hiflanders/,'HI Flanders'],[/lesaubergesdejeunesse/,'Les Auberges de Jeunesse'],[/youthhostels\.lu/,'Luxembourg Youth Hostels'],[/hostel\.is/,'HI Iceland'],[/inturjoven/,'Inturjoven'],[/hfhs/,'HI Croatia'],[/aighostels/,'AIG Italy'],[/hifrance|fuaj|auberge/,'HI France'],[/yha\.org/,'YHA'],[/hostellingscotland/,'Hostelling Scotland'],[/danhostel|cphhostel|copenhagenhostel/,'Danhostel'],[/svenskaturist|stfturist/,'STF'],[/hihostels\.no|montana/,'HI Norway'],[/oejhv|jungehotels|jugendherberge|jugendgaestehaus/,'Austrian youth hostels'],[/youthhostel\.ch/,'Swiss Youth Hostels'],[/pousadasjuv/,'Pousadas de Juventude'],[/ssm|ptsm|szkolne schronisko/,'PTSM'],[/jufa/,'JUFA']];
 const net=(u:string|null,n:string,cc:string)=>{ const s=((u||'')+' '+n).toLowerCase(); for(const [r,v] of NETS) if(r.test(s)){ if(v==='Austrian youth hostels'&&cc==='DE') return 'DJH'; if(v==='DJH'&&cc==='AT') return 'Austrian youth hostels'; if(v==='DJH'&&cc==='IT') return 'South Tyrol youth hostels'; return v } return undefined };
 const P=places as any, G=coords as unknown as Record<string,[number,number]>;
 const build=(c:RawCity):City=>{ const p=P[c.id]; const [lat,lng]=G[c.id];
@@ -16,7 +16,7 @@ const build=(c:RawCity):City=>{ const p=P[c.id]; const [lat,lng]=G[c.id];
     places:p.food, more:p.more } };
 /** Some map records are written in capitals; leave normal ones alone. */
 const tidy=(a:string)=>/\p{Ll}/u.test(a)?a:a.toLowerCase().replace(/(^|[\s\-/.'’])\p{L}/gu,x=>x.toUpperCase());
-export const CITIES:City[]=[...north,...west,...south].map(build);
+export const CITIES:City[]=[...north,...west,...south,...moreNorth,...moreSouth].map(build);
 export const CITY:Record<string,City>=Object.fromEntries(CITIES.map(c=>[c.id,c]));
 export const CLIMATE=climate as unknown as Record<string,{tmax:number[];tmin:number[];rain?:number[];wet?:number[];stT:[string,number,number];stP?:[string,number,number]}>;
 export { COUNTRIES };
@@ -41,5 +41,11 @@ export const NETWORKS:Record<string,{age:string;typical:string[];kitchen:boolean
   'South Tyrol youth hostels':{age:'Check the under-18 rules with the hostel.',typical:['Breakfast included','Kitchen','Wi-Fi'],kitchen:null},
   'Pousadas de Juventude':{age:'Check the under-18 rules with the hostel.',typical:['Breakfast included','Guest kitchen','Wi-Fi'],kitchen:null},
   PTSM:{age:'Built for school groups; check the under-18 rules with the hostel.',typical:['Guest kitchen','Simple rooms','Early curfew possible'],kitchen:true},
+  'Les Auberges de Jeunesse':{age:'Check the under-18 rules with the hostel.',typical:['Breakfast included','Bed linen included','Wi-Fi'],kitchen:null},
+  'Luxembourg Youth Hostels':{age:'Check the under-18 rules with the hostel.',typical:['Breakfast included','Bed linen included','Wi-Fi'],kitchen:null},
+  'HI Iceland':{age:'Check the under-18 rules with the hostel.',typical:['Guest kitchen','Wi-Fi','Common rooms'],kitchen:null},
+  Inturjoven:{age:'Check the under-18 rules with the hostel.',typical:['Breakfast available','Wi-Fi','Common rooms'],kitchen:null},
+  'HI Croatia':{age:'Check the under-18 rules with the hostel.',typical:['Breakfast available','Wi-Fi'],kitchen:null},
+  'AIG Italy':{age:'Check the under-18 rules with the hostel.',typical:['Breakfast available','Wi-Fi','Common rooms'],kitchen:null},
   JUFA:{age:'Family and youth hotel; check the under-18 rules.',typical:['Breakfast included','Private rooms','Wi-Fi'],kitchen:null},
 };
