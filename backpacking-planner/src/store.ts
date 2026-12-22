@@ -1,6 +1,7 @@
 import { okTrip } from './types'; import { create } from 'zustand'; import type { Prefs, Trip } from './types';
+import { dropRetired } from './engine/retired';
 import { DEFAULTS } from './engine/trip'; import { finish, regenerate } from './engine/optimize'; import { diffTrips, type Diff } from './engine/diff'; import { FX } from './data';
-export type View='overview'|'map'|'itinerary'|'cities'|'activities'|'hiking'|'hostels'|'budget'|'transport'|'packing'|'assistant'|'food'|'weather'|'safety'|'export'|'ricardo';
+export type View='overview'|'map'|'itinerary'|'cities'|'activities'|'hiking'|'hostels'|'budget'|'transport'|'packing'|'assistant'|'food'|'weather'|'safety'|'export';
 export interface Msg { id:string; role:'user'|'assistant'; text:string; proposal?:'pending'|'accepted'|'rejected'|'undone'; diff?:Diff; via?:string; pending?:boolean }
 export interface Extras { packed:Record<string,boolean>; custom:{id:string;cat:string;name:string}[]; hiddenPack:string[]; docs:Record<string,boolean>; passport:string; contacts:{name:string;phone:string}[]; hostel:Record<string,{price?:number;rating?:number;amen?:string[]}>; compare:string[] }
 interface S { trip:Trip|null; past:{trip:Trip;label:string}[]; view:View; city:string|null; panel:boolean; setup:boolean; msgs:Msg[]; proposal:{trip:Trip;msg:string}|null; toast:{text:string;undo?:boolean;id:number}|null; extras:Extras; fx:number; fxLive:boolean; theme:'auto'|'light'|'dark'; focus:{lat:number;lng:number;zoom:number;label?:string;t:number}|null;
@@ -9,10 +10,11 @@ const KEY='waypost.v1'; const EX0:Extras={ packed:{}, custom:[], hiddenPack:[], 
 export interface Saved { trip:Trip|null; past?:S['past']; msgs?:Msg[]; extras?:Extras; theme?:S['theme']; at?:number }
 const load=():Saved|null=>{ try{ return JSON.parse(localStorage.getItem(KEY)||'null') }catch{ return null } };
 export { okTrip };
+const clean=(v:Saved):Saved=>({...v,trip:v.trip&&dropRetired(v.trip),past:v.past?.map(p=>({label:/ricardo/i.test(p.label)?'Earlier change':p.label,trip:dropRetired(p.trip)}))});
 const REBUILD:(keyof Prefs)[]=['days','startDate','travelers','budget','startCity','endCity','countries','avoidCountries','must','avoid','interests','fewer','pace','modes','style','maxLeg']; 
-const s0=load(); const hot=(typeof window!=='undefined'&&(window as any).claude?.hot?.data) as Saved|undefined; const init=okTrip(s0?.trip)?s0!:okTrip(hot?.trip)?hot!:null;
+const s0=load(); const hot=(typeof window!=='undefined'&&(window as any).claude?.hot?.data) as Saved|undefined; const from=okTrip(s0?.trip)?s0!:okTrip(hot?.trip)?hot!:null, init=from&&clean(from);
 const hash=typeof location!=='undefined'?location.hash.slice(1):''; 
-export const VIEWS:View[]=['overview','map','itinerary','cities','activities','hiking','hostels','budget','transport','packing','assistant','food','weather','safety','export','ricardo'];
+export const VIEWS:View[]=['overview','map','itinerary','cities','activities','hiking','hostels','budget','transport','packing','assistant','food','weather','safety','export'];
 export const useStore=create<S>((set,get)=>({ trip:init?{...init.trip!,prefs:{...DEFAULTS,...init.trip!.prefs}}:null, past:init?.past||[], view:VIEWS.includes(hash as View)?hash as View:'overview', city:null, panel:typeof innerWidth!=='undefined'&&innerWidth>=1240, setup:!init, msgs:(init?.msgs||[]).map(m=>({...m,pending:false,proposal:m.proposal==='pending'?'rejected':m.proposal})), proposal:null, toast:null, extras:{...EX0,...(init?.extras||{})}, fx:FX.usd, fxLive:false, theme:init?.theme||'auto', focus:null,
   go:(view,city)=>{ set({view,city:city===undefined?null:city,setup:false}); try{ history.replaceState(null,'','#'+view) }catch{} document.getElementById('main')?.scrollTo(0,0) },
   apply:(trip,label,quiet)=>set(s=>({ trip, past:s.trip?[...s.past.slice(-24),{trip:s.trip,label}]:s.past, proposal:null, msgs:s.proposal?s.msgs.map(m=>m.proposal==='pending'?{...m,proposal:'rejected'}:m):s.msgs, toast:quiet?s.toast:{text:label,undo:!!s.trip,id:Date.now()} })),
@@ -21,7 +23,7 @@ export const useStore=create<S>((set,get)=>({ trip:init?{...init.trip!,prefs:{..
   undo:()=>set(s=>{ const l=s.past[s.past.length-1]; if(!l) return {}; let done=false; return { trip:l.trip, past:s.past.slice(0,-1), proposal:null, toast:{text:`Undone: ${l.label}`,id:Date.now()}, msgs:s.msgs.slice().reverse().map(m=>!done&&m.proposal==='accepted'&&l.label==='Assistant change'?(done=true,{...m,proposal:'undone' as const}):m.proposal==='pending'?{...m,proposal:'rejected' as const}:m).reverse() } }),
   say:(text,undo)=>set({toast:{text,undo,id:Date.now()}}), ex:f=>set(s=>({extras:{...s.extras,...f(s.extras)}})), show:(lat,lng,zoom,label)=>{ set({focus:{lat,lng,zoom,label,t:Date.now()},view:'map',city:null}); try{ history.replaceState(null,'','#map') }catch{} } }));
 export const snapshot=():Saved=>{ const s=useStore.getState(); return { trip:s.trip, past:s.past.slice(-12), msgs:s.msgs.slice(-40), extras:s.extras, theme:s.theme, at:Date.now() } };
-export const restore=(v:Saved)=>{ if(okTrip(v.trip)) useStore.setState({ trip:{...v.trip,prefs:{...DEFAULTS,...v.trip.prefs}}, past:v.past||[], msgs:(v.msgs||[]).map(m=>({...m,pending:false,proposal:m.proposal==='pending'?'rejected':m.proposal})), extras:{...EX0,...(v.extras||{})}, theme:v.theme||'auto', setup:false }) };
+export const restore=(raw:Saved)=>{ if(!okTrip(raw.trip)) return; const v=clean(raw); useStore.setState({ trip:{...v.trip!,prefs:{...DEFAULTS,...v.trip!.prefs}}, past:v.past||[], msgs:(v.msgs||[]).map(m=>({...m,pending:false,proposal:m.proposal==='pending'?'rejected':m.proposal})), extras:{...EX0,...(v.extras||{})}, theme:v.theme||'auto', setup:false }) };
 const lastSaved=init?.at||0;
 
 /* Saving: this browser always; plus the local server database or the hosted page's private storage when present. */

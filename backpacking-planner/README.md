@@ -2,7 +2,7 @@
 
 Plans a trip from LAX to Hamburg and onward: route, nights, map, youth hostels, hikes, daily plans, food, transport, budget, packing and documents. Change the trip length and the whole route is worked out again. The assistant can change the plan, and shows a preview you accept or reject.
 
-It covers 101 cities in 33 countries. Hamburg counts as free in the budget; the “Free here” switch on any stop turns that on or off. In Italy the travelers can visit their friend Ricardo, whose PARTY DUNGEON and PRIVATE AIR STRIP are an inside joke (`src/ui/Ricardo.tsx`) that puts a real, locked visit in the plan.
+It covers 101 cities in 33 countries. Hamburg counts as free in the budget; the “Free here” switch on any stop turns that on or off.
 
 ## Open it without installing anything
 
