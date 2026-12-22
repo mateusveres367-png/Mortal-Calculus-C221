@@ -1,0 +1,2 @@
+Barlow, Caveat, Cormorant Garamond and Jost are licensed under the SIL Open Font License 1.1
+(https://openfontlicense.org). Files are the Latin subsets from the Fontsource packages.

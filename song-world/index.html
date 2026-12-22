@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Song world visualizer</title>
+<meta name="claude:search" content="A full-screen music visualizer where every song becomes a different place: a foggy moonlit lake, a rainy city window at night, a painted greenhouse at dusk, or paper-cut hills coloured from the album cover. Timed lyrics sit quietly in the scenery and brighten as they are sung. Play four short demo tunes or open your own audio file with an .lrc lyrics file. Similar to an ambient second-screen visualizer crossed with karaoke.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Barlow;src:url(fonts/barlow.woff2);font-weight:600}
+@font-face{font-family:Caveat;src:url(fonts/caveat.woff2);font-weight:600}
+@font-face{font-family:Cormorant;src:url(fonts/cormorant.woff2);font-weight:600}
+@font-face{font-family:Jost;src:url(fonts/jost.woff2);font-weight:400}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b0f14;color:#fff;font:400 16px/1.4 Jost,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#bar{position:fixed;inset:auto 0 0 0;padding:64px max(16px,3vw) 18px;background:linear-gradient(#0000,#000000b8);display:grid;gap:10px;transition:opacity .6s}
+.idle #bar{opacity:0;pointer-events:none}.idle{cursor:none}
+#now{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+h1{font:600 26px/1.1 Barlow,"Segoe UI",sans-serif;margin:0}
+#by{color:#ffffffd0}
+#seek{width:100%;height:24px;margin:0;accent-color:#f3dcb4;cursor:pointer}
+#row{display:flex;flex-wrap:wrap;gap:8px}
+button,.b{min-height:44px;padding:0 15px;border:1px solid #ffffff3d;border-radius:22px;background:#0c1118a8;color:#fff;font:600 16px Barlow,"Segoe UI",sans-serif;display:inline-flex;align-items:center;cursor:pointer}
+button:hover,.b:hover{border-color:#fff}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,.b:focus-within{outline:3px solid #f3dcb4;outline-offset:2px}
+#play{background:#f3dcb4;border-color:#f3dcb4;color:#1b1610;min-width:100px;justify-content:center}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#say{position:fixed;top:24px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:9px 18px;border-radius:20px;background:#0c1118cc;opacity:0;transition:opacity .4s;pointer-events:none}
+#say.on{opacity:1}
+.live .demo{display:none}
+#err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:18px}#err[hidden]{display:none}
+@media(max-width:560px){button,.b{padding:0 12px}}
+</style></head><body>
+<canvas id="c" aria-label="A scene that moves with the music"></canvas>
+<div id="err" hidden>This needs WebGL 2, which is turned off here. Try Chrome or Edge with hardware acceleration on.</div>
+<div id="say" role="status"></div>
+<div id="bar">
+  <div id="now"><h1 id="name">Song world</h1><span id="by"></span></div>
+  <input class="demo" id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in song">
+  <div id="row">
+    <button class="demo" id="play" disabled>Play</button>
+    <button class="demo" id="next">Next song</button>
+    <button id="lyr" aria-pressed="true">Lyrics on</button>
+    <button id="scene">Scene</button>
+    <button id="eco" aria-pressed="false">Light mode off</button>
+    <label class="b demo">Use my own song<input id="file" type="file" multiple accept="audio/*,.lrc,.txt,image/*"></label>
+    <button id="full">Full screen</button>
+  </div>
+</div>
+<script src="src/shaders.js"></script>
+<script src="src/worlds.js"></script>
+<script src="src/lyrics.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/demo.js"></script>
+<script src="src/app.js"></script>
+</body></html>

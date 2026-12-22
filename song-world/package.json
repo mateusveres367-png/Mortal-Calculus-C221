@@ -1,0 +1,13 @@
+{
+  "name": "song-world",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A second-monitor music visualizer that follows Spotify, with timed lyrics in the scenery.",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "fake": "electron . --fake",
+    "test": "node test/unit.js"
+  },
+  "devDependencies": { "electron": "45.8.2" }
+}
